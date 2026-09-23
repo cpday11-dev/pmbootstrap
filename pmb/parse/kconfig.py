@@ -60,6 +60,7 @@ def is_in_array(config: str, option: str, string: str) -> bool:
 
 
 def check_option(
+    pkg: str | Path,
     component: str,
     details: bool,
     config: str,
@@ -70,6 +71,7 @@ def check_option(
     """
     Check, whether one kernel config option has a given value.
 
+    :param pkg: package name without "linux-" prefix or kconfig file path
     :param component: name of the component to test (Nura, waydroid, …)
     :param details: print all warnings if True, otherwise one per component
     :param config: full kernel config as string
@@ -81,6 +83,7 @@ def check_option(
 
     def warn_ret_false(should_str: str) -> bool:
         config_name = os.path.basename(config_path)
+
         if details:
             logging.error(
                 f"ERROR: {config_name}: CONFIG_{option} should {should_str} ({component})"
@@ -88,13 +91,16 @@ def check_option(
         else:
             logging.warning(
                 f"WARNING: {config_name} isn't configured properly"
-                f" ({component}), run 'pmbootstrap kconfig check'"
+                f""" ({component}), run 'pmbootstrap kconfig check {
+                    pkg if isinstance(pkg, str) else f"--file {pkg} --categories {component[9:]}"
+                }'"""
                 " for details!"
             )
         return False
 
     def warn_ret_true(should_str: str) -> bool:
         config_name = os.path.basename(config_path)
+
         if details:
             logging.warning(
                 f"INFO: {config_name}: CONFIG_{option} is preferably {should_str} ({component})"
@@ -102,7 +108,9 @@ def check_option(
         else:
             logging.warning(
                 f"INFO: {config_name} has suboptimal configuration"
-                f" ({component}), run 'pmbootstrap kconfig check'"
+                f""" ({component}), run 'pmbootstrap kconfig check {
+                    pkg if isinstance(pkg, str) else f"--file {pkg} --categories {component[9:]}"
+                }'"""
                 " for details!"
             )
         return True
@@ -155,6 +163,7 @@ def check_config_options_set(
     config_arch: Arch,
     options: dict[str, dict],
     component: str,
+    pkg: str | Path,
     pkgver: str,
     details: bool = False,
 ) -> bool:
@@ -168,6 +177,7 @@ def check_config_options_set(
     :param config_arch: architecture name (alpine format, e.g. aarch64, x86_64)
     :param options: dictionary returned by pmb.parse.kconfigcheck.read_categories().
     :param component: name of the component to test (Nura, waydroid, …)
+    :param pkg: package name without "linux-" prefix or kconfig file path
     :param pkgver: kernel version
     :param details: print all warnings if True, otherwise one per component
     :returns: True if the check passed, False otherwise
@@ -191,7 +201,9 @@ def check_config_options_set(
                 continue
 
             for option, option_value in arch_options.items():
-                if not check_option(component, details, config, config_path, option, option_value):
+                if not check_option(
+                    pkg, component, details, config, config_path, option, option_value
+                ):
                     ret = False
                     # Stop after one non-detailed error
                     if not details:
@@ -202,6 +214,7 @@ def check_config_options_set(
 def check_config(
     config_path: Path,
     config_arch: Arch,
+    pkg: str | Path,
     pkgver: str,
     categories: list[str],
     details: bool = False,
@@ -211,6 +224,7 @@ def check_config(
 
     :param config_path: full path to kernel config file
     :param config_arch: architecture name (alpine format, e.g. aarch64, x86_64)
+    :param pkg: package name without "linux-" prefix or kconfig file path
     :param pkgver: kernel version
     :param categories: what to check for, e.g. ["waydroid", "iwd"]
     :param details: print all warnings if True, otherwise one per component
@@ -230,7 +244,7 @@ def check_config(
     for category in rules:
         ret += [
             check_config_options_set(
-                config, config_path, config_arch, rules[category], category, pkgver, details
+                config, config_path, config_arch, rules[category], category, pkg, pkgver, details
             )
         ]
 
@@ -325,6 +339,7 @@ def check(
         ret &= check_config(
             config_path,
             config_arch,
+            flavor,
             pkgver,
             categories,
             details=details,
@@ -376,7 +391,7 @@ def check_file(config_path: Path, categories: list[str] = [], details: bool = Fa
     arch = extract_arch(config_path)
     version = extract_version(config_path)
     logging.debug(f"Check kconfig: parsed arch={arch}, version={version} from file: {config_path}")
-    return check_config(config_path, arch, version, categories, details=details)
+    return check_config(config_path, arch, config_path, version, categories, details=details)
 
 
 def create_fragment_from_rules(apkbuild: Apkbuild, rules: dict[str, dict], arch: Arch) -> str:
