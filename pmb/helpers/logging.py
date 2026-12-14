@@ -129,12 +129,12 @@ def init(
     # folder and break the folder migration logic, which needs to set the
     # version upon creation)
     if not details_to_stdout and logfile.parent.exists():
-        logfd = open(logfile, "a+")  # ruff:ignore[open-file-with-context-handler]
+        logfd = open(logfile, "a+")  # ruff:ignore[open-file-without-context-manager]
         logfd.write("\n\n")
     elif details_to_stdout:
         logfd = sys.stdout
     else:
-        logfd = open(os.devnull, "w")  # ruff:ignore[open-file-with-context-handler]
+        logfd = open(os.devnull, "w")  # ruff:ignore[open-file-without-context-manager]
 
     # Set log format
     root_logger = logging.getLogger()
