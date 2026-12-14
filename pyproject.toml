@@ -48,11 +48,11 @@ line-length=100
 # type-check-without-type-error: Arguable false positives.
 # try-consider-else: Might change functionality in some cases, needs investigation.
 ignore = [
-	"mutable-argument-default",
-	"function-call-in-default-argument",
-	"missing-blank-line-after-summary",
+	"mutable-parameter-default",
+	"function-call-in-parameter-default",
+	"incorrect-blank-line-after-docstring-summary",
 	"DTZ",
-	"static-join-to-f-string",
+	"unnecessary-str-join",
 	"root-logger-call",
 	"try-except-in-loop",
 	"dict-index-missing-items",
@@ -69,11 +69,11 @@ preview = true
 
 [tool.ruff.lint.extend-per-file-ignores]
 # blind-except: In this case we do want to handle any exception, no way around it.
-"pmb/__init__.py" = ["blind-except"]
+"pmb/__init__.py" = ["catch-exception-or-base-exception"]
 # suspicious-url-open-usage: May be worth fixing.
 "pmb/helpers/http.py" = ["suspicious-url-open-usage"]
 # blind-except: In this case we do want to handle any exception, no way around it.
-"pmb/helpers/logging.py" = ["blind-except"]
+"pmb/helpers/logging.py" = ["catch-exception-or-base-exception"]
 # suspicious-mktemp-usage: Should be fixed.
 "pmb/install/format.py" = ["suspicious-mktemp-usage"]
 # split-static-string: Makes the test code less readable.
@@ -82,7 +82,7 @@ preview = true
 # assert-false: Tests shouldn't be run with python -O set anyway.
 # assert: Tests should never run with assertions disabled.
 # suspicious-non-cryptographic-random-usage: Tests don't need cryptographically secure randomness.
-"test/*" = ["unused-function-argument", "assert-false", "assert", "suspicious-non-cryptographic-random-usage"]
+"test/*" = ["unused-function-parameter", "assert-false", "assert", "suspicious-non-cryptographic-random-usage"]
 # pytest-fixture-autouse: Per the Ruff documentation this is "most problematic" outside conftest.py
 "test/conftest.py" = ["pytest-fixture-autouse"]
 # hardcoded-password-string: In this case we do want a bogus token in the code.
