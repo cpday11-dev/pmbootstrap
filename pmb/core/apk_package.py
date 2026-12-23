@@ -61,6 +61,9 @@ class ApkPackage:
             if not key:
                 continue
             if key in ret:
+                if key in ("provides", "depends"):
+                    ret[key] = f"{ret[key]} {line[2:]}"
+                    continue
                 raise RuntimeError(f"Key {key} specified twice in block: {ret}")
             if key in required_apkindex_keys:
                 required_found += 1
