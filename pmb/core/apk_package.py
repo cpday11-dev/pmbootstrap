@@ -61,6 +61,10 @@ class ApkPackage:
             if not key:
                 continue
             if key in ret:
+                # these keys might be split into multiple lines: https://gitlab.alpinelinux.org/alpine/apk-tools/-/commit/dbf92b84e95cdfb9f484fda3de6a232abe43265c
+                if key in ["provides", "depends"]:
+                    ret[key] += " " + line[2:]
+                    continue
                 raise RuntimeError(f"Key {key} specified twice in block: {ret}")
             if key in required_apkindex_keys:
                 required_found += 1
